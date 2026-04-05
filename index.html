@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>LEITURA — Biblioteca Pessoal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">LEITURA</div>
+  <div class="nav-links">
+    <a href="#" class="nav-link active" data-page="shelf">Estante</a>
+    <a href="#" class="nav-link" data-page="catalog">Catalogar</a>
+    <a href="#" class="nav-link" data-page="list">Coleção</a>
+    <a href="#" class="nav-link" data-page="stats">Estatísticas</a>
+  </div>
+  <div class="nav-count"><span id="totalBooks">0</span> livros</div>
+  <div class="nav-actions">
+    <button class="nav-btn" id="exportBtn" title="Exportar backup">↓ Export</button>
+    <label class="nav-btn" title="Importar backup">↑ Import<input type="file" id="importFile" accept=".json" hidden/></label>
+  </div>
+</nav>
+
+<!-- ════ SHELF PAGE ════ -->
+<div id="page-shelf" class="page active">
+  <div class="shelf-hero">
+    <h1 class="shelf-title">Minha Estante</h1>
+    <p class="shelf-subtitle">Cada lombada, uma história vivida.</p>
+  </div>
+  <div class="moon-wrap" id="moonWrap">
+    <div class="moon" id="moonEl"></div>
+  </div>
+  <div class="library-room">
+    <div class="bookcase">
+      <div class="bookcase-frame">
+        <div class="bookcase-cornice"></div>
+
+        <!-- THREE ARCH SECTIONS -->
+        <div class="bookcase-interior">
+
+          <!-- ARCH 1 -->
+          <div class="arch-section">
+            <div class="arch-top">
+              <svg viewBox="0 0 300 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="archGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1e1e1e"/>
+                    <stop offset="100%" stop-color="#121212"/>
+                  </linearGradient>
+                </defs>
+                <!-- arch shape: filled top, open arch in middle-bottom -->
+                <path d="M0,0 L300,0 L300,60 Q150,0 0,60 Z" fill="url(#archGrad)"/>
+                <!-- arch gold border -->
+                <path d="M0,60 Q150,0 300,60" fill="none" stroke="rgba(80,140,255,0.4)" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="arch-shelves" id="arch1Shelves">
+              <div class="shelf-row" id="arch1Row1"></div>
+              <div class="shelf-plank"></div>
+              <div class="shelf-row" id="arch1Row2"></div>
+              <div class="shelf-plank"></div>
+              <div class="shelf-row" id="arch1Row3"></div>
+              <div class="shelf-plank"></div>
+            </div>
+          </div>
+
+          <div class="arch-column"></div>
+
+          <!-- ARCH 2 -->
+          <div class="arch-section">
+            <div class="arch-top">
+              <svg viewBox="0 0 300 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,0 L300,0 L300,60 Q150,0 0,60 Z" fill="url(#archGrad)"/>
+                <path d="M0,60 Q150,0 300,60" fill="none" stroke="rgba(80,140,255,0.4)" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="arch-shelves" id="arch2Shelves">
+              <div class="shelf-row" id="arch2Row1"></div>
+              <div class="shelf-plank"></div>
+              <div class="shelf-row" id="arch2Row2"></div>
+              <div class="shelf-plank"></div>
+              <div class="shelf-row" id="arch2Row3"></div>
+              <div class="shelf-plank"></div>
+            </div>
+          </div>
+
+          <div class="arch-column"></div>
+
+          <!-- ARCH 3 -->
+          <div class="arch-section">
+            <div class="arch-top">
+              <svg viewBox="0 0 300 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,0 L300,0 L300,60 Q150,0 0,60 Z" fill="url(#archGrad)"/>
+                <path d="M0,60 Q150,0 300,60" fill="none" stroke="rgba(80,140,255,0.4)" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="arch-shelves" id="arch3Shelves">
+              <div class="shelf-row" id="arch3Row1"></div>
+              <div class="shelf-plank"></div>
+              <div class="shelf-row" id="arch3Row2"></div>
+              <div class="shelf-plank"></div>
+              <div class="shelf-row" id="arch3Row3"></div>
+              <div class="shelf-plank"></div>
+            </div>
+          </div>
+
+        </div><!-- /bookcase-interior -->
+
+        <div class="bookcase-base"></div>
+      </div>
+      <div class="bookcase-shadow"></div>
+
+      <!-- Empty state overlay -->
+      <div class="shelf-empty-msg" id="emptyShelf" style="display:none; position:static; padding:3rem 1rem; background:transparent;">
+        <span>📚</span>
+        <p>Sua estante aguarda seus livros.<br>Vá até <strong>Catalogar</strong> para adicionar o primeiro.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ CATALOG PAGE ════ -->
+<div id="page-catalog" class="page">
+  <div class="catalog-container">
+    <h2 class="page-title">Catalogar Livro</h2>
+    <div class="form-grid">
+
+      <!-- LEFT -->
+      <div class="form-left">
+        <div class="form-group">
+          <label>Título do Livro *</label>
+          <input type="text" id="bookTitle" placeholder="Ex: O Nome do Vento"/>
+        </div>
+        <div class="form-group">
+          <label>Autor *</label>
+          <input type="text" id="bookAuthor" placeholder="Ex: Patrick Rothfuss"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Mês de Leitura</label>
+            <select id="bookMonth">
+              <option value="">— mês —</option>
+              <option value="1">Janeiro</option><option value="2">Fevereiro</option>
+              <option value="3">Março</option><option value="4">Abril</option>
+              <option value="5">Maio</option><option value="6">Junho</option>
+              <option value="7">Julho</option><option value="8">Agosto</option>
+              <option value="9">Setembro</option><option value="10">Outubro</option>
+              <option value="11">Novembro</option><option value="12">Dezembro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Ano de Leitura</label>
+            <input type="number" id="bookYear" placeholder="2024" min="1900" max="2099"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Status de Leitura</label>
+          <div class="status-pills" id="statusPills">
+            <button type="button" class="status-pill active" data-status="lido">✓ Lido</button>
+            <button type="button" class="status-pill" data-status="lendo">▶ Lendo</button>
+            <button type="button" class="status-pill" data-status="quero">♡ Quero ler</button>
+          </div>
+          <input type="hidden" id="bookStatus" value="lido"/>
+        </div>
+        <div class="form-group">
+          <label>Gênero / Categoria</label>
+          <select id="bookGenre">
+            <option value="">— selecione —</option>
+            <option>Ficção Científica</option><option>Fantasia</option>
+            <option>Romance</option><option>Terror / Suspense</option>
+            <option>Mistério</option><option>Aventura</option>
+            <option>Não-ficção</option><option>Biografia</option>
+            <option>História</option><option>Filosofia</option>
+            <option>Ciência</option><option>Autoajuda</option>
+            <option>Poesia</option><option>Clássico</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Avaliação</label>
+          <div class="star-rating" id="starRating">
+            <span class="star" data-val="1">★</span>
+            <span class="star" data-val="2">★</span>
+            <span class="star" data-val="3">★</span>
+            <span class="star" data-val="4">★</span>
+            <span class="star" data-val="5">★</span>
+          </div>
+          <input type="hidden" id="bookRating" value="0"/>
+        </div>
+        <div class="form-group">
+          <label>Notas / Resenha Pessoal</label>
+          <textarea id="bookNotes" placeholder="Escreva suas impressões, frases marcantes, o que sentiu ao ler..." rows="4" style="background:rgba(123,104,238,0.05);border:1px solid rgba(123,104,238,0.2);border-radius:3px;color:var(--cream);font-family:var(--font-body);font-size:0.95rem;padding:11px 14px;width:100%;resize:vertical;outline:none;transition:border-color 0.2s,box-shadow 0.2s;"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Capa do Livro</label>
+          <div class="cover-upload" id="coverUploadArea">
+            <input type="file" id="coverInput" accept="image/*" hidden/>
+            <div class="cover-placeholder" id="coverPlaceholder">
+              <span class="upload-icon">＋</span>
+              <p>Clique para enviar imagem da capa</p>
+            </div>
+            <img id="coverPreview" class="cover-preview" src="" alt=""/>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Spine -->
+      <div class="form-right">
+        <p class="section-label">Lombada na Estante</p>
+        <div class="spine-preview-wrap">
+          <div class="spine-preview" id="spinePreview">
+            <span class="spine-text" id="spineText">Título do Livro</span>
+          </div>
+        </div>
+        <div class="spine-options">
+          <div class="form-group">
+            <label>Cor da Lombada</label>
+            <div class="color-grid" id="colorGrid">
+              <div class="color-swatch selected" data-color="#8B0000" style="background:#8B0000"></div>
+              <div class="color-swatch" data-color="#121212" style="background:#121212"></div>
+              <div class="color-swatch" data-color="#2a2a2a" style="background:#2a2a2a"></div>
+              <div class="color-swatch" data-color="#c9943a" style="background:#c9943a"></div>
+              <div class="color-swatch" data-color="#f5edd8" style="background:#f5edd8;border:1px solid #555"></div>
+              <div class="color-swatch" data-color="#d4b896" style="background:#d4b896"></div>
+              <div class="color-swatch" data-color="#8a8070" style="background:#8a8070"></div>
+              <div class="color-swatch" data-color="#555045" style="background:#555045"></div>
+              <div class="color-swatch" data-color="#2a3a2a" style="background:#2a3a2a"></div>
+              <div class="color-swatch" data-color="#1a2a3a" style="background:#1a2a3a"></div>
+              <div class="color-swatch" data-color="#3a1a1a" style="background:#3a1a1a"></div>
+              <div class="color-swatch" data-color="#1a1a1a" style="background:#1a1a1a;border:1px solid #444"></div>
+            </div>
+            <div class="custom-color-row">
+              <label>Personalizada:</label>
+              <input type="color" id="customColor" value="#2e2a58"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Espessura</label>
+            <div class="slider-row">
+              <input type="range" id="spineWidth" min="26" max="80" value="40"/>
+              <span id="spineWidthVal">40px</span>
+            </div>
+          </div>
+          </div>
+          <div class="form-group">
+            <label>Cor do Texto</label>
+            <div class="text-color-options" id="textColorOptions">
+              <div class="tc-swatch selected" data-tc="#f5edd8" style="background:#f5edd8"></div>
+              <div class="tc-swatch" data-tc="#c9943a" style="background:#c9943a"></div>
+              <div class="tc-swatch" data-tc="#ffffff" style="background:#ffffff"></div>
+              <div class="tc-swatch" data-tc="#080808" style="background:#080808;border:1px solid #555"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-primary" id="saveBook">Adicionar à Estante</button>
+    </div>
+    <div class="form-msg" id="formMsg"></div>
+  </div>
+</div>
+
+<!-- ════ LIST PAGE ════ -->
+<div id="page-list" class="page">
+  <div class="list-container">
+    <h2 class="page-title">Coleção</h2>
+
+    <!-- Year tabs -->
+    <div class="year-tabs" id="yearTabs">
+      <button class="year-tab active" data-year="all">Todos</button>
+    </div>
+
+    <!-- Grid content -->
+    <div id="listContent">
+      <div class="empty-list"><span>📖</span><p>Nenhum livro catalogado ainda.</p></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════ STATS PAGE ════ -->
+<div id="page-stats" class="page">
+  <div class="list-container">
+    <h2 class="page-title">Estatísticas</h2>
+    <div id="statsContent"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="bookModal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-content" id="modalContent"></div>
+  </div>
+</div>
+<canvas id="starCanvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;"></canvas>
+<div id="cursorDot" style="position:fixed;width:8px;height:8px;border-radius:50%;background:#f2c94c;pointer-events:none;z-index:10001;transform:translate(-50%,-50%);box-shadow:0 0 8px #f2c94c,0 0 20px rgba(242,201,76,0.5);transition:transform 0.08s;left:-100px;top:-100px;"></div>
+<script src="js/app.js"></script>
+<script src="js/cursor.js"></script>
+</body>
+</html>
